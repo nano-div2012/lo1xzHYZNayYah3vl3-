@@ -1,11 +1,1025 @@
 <!DOCTYPE html>
-<html>
+<!--
+  =====================================================================
+  SIM SANTRI - INDEX.HTML SUPABASE LANGSUNG (RBAC 3 PERAN + HAFALAN + PDF)
+  Pondok: Pondok Pesantren Tahfidh Anak Nur Yanbu&#39;ul Furqon Tersobo
+  Supabase: https://xgwyacergmeduirpnibg.supabase.co
+  =====================================================================
+  PERSIAPAN WAJIB DI SUPABASE SQL EDITOR (1X SAJA):
+  1. Jalankan supabase/schema.sql (atau enable_auth_rls.sql jika tabel sudah ada).
+  2. Akun PERTAMA yang mendaftar otomatis menjadi Admin Induk.
+     Pendaftar berikutnya otomatis berstatus Santri/Wali sampai Admin Induk
+     mengangkatnya menjadi Ustadz melalui menu "Ustadz" di dalam aplikasi.
+  3. Agar langsung login tanpa verifikasi email:
+     Authentication -> Providers -> Email -> matikan "Confirm email" -> Save.
+  =====================================================================
+-->
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SIM Santri - Pondok Pesantren Tahfidh Anak Nur Yanbu&#39;ul Furqon Tersobo</title>
+  <meta name="theme-color" content="#065F46" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <style>
+    :root {
+      --bg: #F2F7F5; --card: #FFFFFF; --line: #D6E4DE; --ink: #11241E; --muted: #526B62;
+      --em: #047857; --em-deep: #064E3B; --ocean: #0E7490; --soft: #E6F4EF; --danger: #B91C1C;
+      --grad: linear-gradient(135deg, #064E3B 0%, #0F766E 55%, #0E7490 100%);
+      --grad-ust: linear-gradient(135deg, #0C4A6E 0%, #0F766E 55%, #064E3B 100%);
+      --grad-btn: linear-gradient(135deg, #047857 0%, #0E7490 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--ink); min-height: 100%; line-height: 1.45; }
+    .hidden { display: none !important; }
+    .arabic { font-family: 'Amiri', 'Traditional Arabic', Georgia, serif; direction: rtl; text-align: right; font-size: 20px; line-height: 1.9; color: var(--em-deep); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    .marquee { width: 100%; overflow: hidden; background: linear-gradient(90deg, #06382B, #0B4A4A, #0C4A6E); padding: 9px 0; }
+    .marquee-track { display: flex; gap: 28px; width: max-content; white-space: nowrap; font-size: 12px; font-weight: 700; animation: scrollx 34s linear infinite; }
+    @keyframes scrollx { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .c1 { color: #6EE7B7; } .c2 { color: #FCD34D; } .c3 { color: #A5F3FC; } .c4 { color: #FECDD3; } .c5 { color: #D9F99D; }
+
+    .auth-page { min-height: 100vh; display: flex; flex-direction: column; background: linear-gradient(155deg, #E8F5EF 0%, #F2F7F5 50%, #E7F2F9 100%); }
+    .auth-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 18px 14px 32px; }
+    .auth-card { width: 100%; max-width: 440px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px; box-shadow: 0 12px 30px rgba(6,78,59,0.09); }
+    .auth-hero { background: var(--grad); color: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .auth-hero-row { display: flex; align-items: center; gap: 12px; }
+    .auth-logo { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; border: 2px solid rgba(255,255,255,0.45); background: #fff; flex-shrink: 0; }
+    .auth-hero h1 { font-size: 20px; margin-bottom: 2px; }
+    .auth-hero p { font-size: 12px; color: rgba(236,253,245,0.92); line-height: 1.3; }
+    .hijri-line { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 12px; color: #FDE68A; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+
+    .seg { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; background: #EAF2EE; padding: 4px; border-radius: 10px; margin: 12px 0; }
+    .seg button { border: none; background: transparent; padding: 9px 6px; border-radius: 7px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .seg button.active { background: #fff; color: var(--em-deep); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--ink); }
+    .field input, .field select, .field textarea { width: 100%; padding: 9px 11px; border: 1px solid #BBD0C7; border-radius: 10px; background: #fff; font-size: 14px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; padding: 9px 13px; border-radius: 10px; border: 1px solid #BBD0C7; background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--grad-btn); border: none; color: #fff; }
+    .btn-pdf { background: #E6F4EF; border-color: #6EE7B7; color: var(--em-deep); }
+    .btn-danger { background: #FEF2F2; border-color: #FECACA; color: var(--danger); }
+    .btn-full { width: 100%; }
+    .btn-sm { min-height: 32px; padding: 5px 9px; font-size: 12px; border-radius: 8px; }
+
+    .msg { padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 10px; line-height: 1.4; }
+    .msg-err { background: #FEF2F2; border: 1px solid #FECACA; color: var(--danger); }
+    .msg-ok { background: var(--soft); border: 1px solid #A7F3D0; color: var(--em-deep); }
+
+    .topbar { position: sticky; top: 0; z-index: 20; background: var(--grad); color: #fff; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .topbar.ust { background: var(--grad-ust); }
+    .topbar-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .top-logo { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.4); background: #fff; flex-shrink: 0; }
+    .topbar .title { font-size: 14px; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar .sub { font-size: 11px; color: #FDE68A; font-weight: 600; }
+    .main { padding: 12px 12px 78px; max-width: 960px; margin: 0 auto; }
+
+    .bnav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 25; background: #fff; border-top: 1px solid var(--line); padding: 6px 4px 8px; display: flex; gap: 2px; }
+    .bnav button { flex: 1; border: none; background: transparent; padding: 5px 2px; border-radius: 9px; font-size: 10px; font-weight: 700; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .bnav button.active { color: var(--em); background: var(--soft); }
+    .bnav .ico { font-size: 15px; line-height: 1; }
+
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .chip { border: 1px solid var(--line); background: #fff; padding: 7px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; color: var(--muted); }
+    .chip.active { background: var(--grad-btn); color: #fff; border-color: transparent; }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 15px; padding: 14px; margin-bottom: 12px; }
+    .card h2 { font-size: 15px; margin-bottom: 8px; }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { border-radius: 14px; padding: 12px; border: 1px solid var(--line); background: linear-gradient(135deg, #fff, #EAF6F1); }
+    .kpi.b { background: linear-gradient(135deg, #fff, #EAF4F9); }
+    .kpi.a { background: linear-gradient(135deg, #fff, #FEF6E4); }
+    .kpi .l { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi .v { font-size: 21px; font-weight: 800; color: var(--em-deep); margin-top: 2px; }
+    .haf-box { background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 12px; padding: 11px; margin-bottom: 10px; }
+    .haf-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-top: 6px; }
+    .haf-cell { background: #fff; border: 1px solid #D1FAE5; border-radius: 9px; padding: 7px 9px; }
+    .haf-cell .l { font-size: 10px; color: var(--muted); font-weight: 600; }
+    .haf-cell .v { font-size: 14px; font-weight: 800; color: var(--em-deep); }
+
+    .list-item { border: 1px solid #E5EFEA; border-radius: 12px; padding: 10px; margin-bottom: 8px; background: #FAFDFB; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .muted { font-size: 12px; color: var(--muted); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preview-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); margin-top: 8px; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--soft); color: var(--em-deep); }
+    .badge-role { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; background: #FEF3C7; color: #92400E; }
+
+    /* Print Overlay (Laporan PDF per Santri) */
+    #printOverlay { position: fixed; inset: 0; z-index: 60; background: rgba(17,36,30,0.6); overflow-y: auto; padding: 16px 12px; }
+    .report-paper { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 14px; padding: 20px; border: 1px solid var(--line); }
+    .rpt-head { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid #065F46; padding-bottom: 12px; margin-bottom: 14px; }
+    .rpt-head img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; }
+    .rpt-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    .rpt-table th, .rpt-table td { border: 1px solid #D6E4DE; padding: 6px 8px; text-align: left; }
+    .rpt-table th { background: #F2F7F5; }
+    .rpt-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; font-size: 12px; }
+
+    .tasbih-ring { width: 140px; height: 140px; border-radius: 999px; margin: 12px auto; background: var(--grad); color: #fff; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .tasbih-num { font-size: 40px; font-weight: 800; line-height: 1; }
+
+    @media print {
+      body { background: #fff !important; }
+      #authScreen, #appScreen, .no-print { display: none !important; }
+      #printOverlay { position: static !important; background: #fff !important; padding: 0 !important; }
+      .report-paper { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+  <!-- LOGIN / DAFTAR SUPABASE AUTH -->
+  <div id="authScreen" class="auth-page">
+    <div class="marquee"><div class="marquee-track" id="tickerTrack"></div></div>
+    <div class="auth-body">
+      <div class="auth-card">
+        <div class="auth-hero">
+          <div class="auth-hero-row">
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEBLAEsAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAC0ALQDASIAAhEBAxEB/8QAHAAAAgIDAQEAAAAAAAAAAAAAAAYFBwECBAMI/8QATxAAAQMDAgIGAwoLBAgHAAAAAQIDBAAFEQYhEjEHEyJBUWEUcYEIFSMyQoORobPSFhcYN1JVVmKUpLEngpLBJCYzQ0VyotFERlNzo7Lw/8QAGgEAAgMBAQAAAAAAAAAAAAAAAAMCBAUBBv/EADIRAAEDAQYDBgYDAQEAAAAAAAEAAgMRBBIhMUFRYXGREyKBobHRBTNSweHwFCMykvH/2gAMAwEAAhEDEQA/APqmiiihCKKKKEIooooQiiiihCKKKKEIooooQiiiihCKKKKEIooooQiiiihCKKKKEIxRRRQhFFFFCEV4zJsa3xnJUt9uOw0niW64oJSkeJJomzY9uiPTJbqWY7CC444rklIGSTXzB0i9I07XFwUlKlsWplX+jxs4z++vxUfq5eJMXOoqVttrbM2pxJyCsbU/uhIURxcfT0AzlA49JkEttH1J+MoevFI0rpx1tIWVNz40ZJ+QzFRge1WTSD66KUXFeal+I2iQ1vU5YJ1/HPrr9d/yzX3awemjXQ/43/LNfdpJJrQnNcvFLFrn+s9SnY9NWu/13/LNfdrB6atd/rz+Wa+7SSTWhNdqVIWqb6z1Kd/x168/Xn8s192j8dmvP15/LNfdpd05pi4amllmGlKGW+0/Kc2ajp7yo/5czU5c9L2S+QXJOiJS567cOqlxlf7R4D/foHeDvsPDalPtLWOuk/jntVXYY7ZKwyNcaczjvTemq9D0269/Xn8q192tT0369H/HB/CtfdpGVkZB2I2x4Voo1YBKrC0zfWepTyenDX369/lWvu1qenHX4/47/Ks/dpFzWpOTXalSFpm+s9SnsdOnSCk59/UnHcYrP3anbJ7pXU0FxKbtAgXNrPaKAWHPYRlP1VUhVWhO1AJTGWqZuN4r7D0L0qac14nqrfJUxOCeJcKRhLoHeR3KHmM+eKcK+Do0p+FIakxnnGH2lBbbrailSFDkQRyNfUXQr0r/AIcQV2u6rQm9xEcSlAYEpvl1gHcobBQ8wRz2lVbFjt3am4/NWfRRRXVpIooooQiiiihCp/3QmqHIkCFp2OspMv8A0iRjvbScJT6irf8Au1RNPnThLXI6RJraiSmOyy0keA4OL+qjSDnFIcaleN+IymS0Orph0WawTWCrFa5qKpgIJrXOK3bbcecS202txxWyUoSST6gKbLRa16Str+orxblGUhaWbdFkJwFunfjUPAD+hPhS5ZRGOOg3Vuy2V07qDADM6ALjt+grpJiCdOci2eCRn0i4OdXkeITzP1V7BGg7KCt2ZcdTPJ/3cVHo8bPm4e720n3W9XLUM9UmVIXNkKVs64OLHk2jkkeG2a1n2W4RCyq4tPjrW0uoLgOOFXLnyPlXBE8/MfSug98/RXh2MYrEytNXY+QwHjVTOo9fTr1FFtjNRoNqR8W3QgUs+txWxcPly86gYN1uNomNTY77zL6O02812VoHgO4p/dO3qrv09Egu3WPHuEaU8w+tLWIzgQsKUcAjIIPPlTl0j2+wMRmX4UV9ao6U29otPJ4E8CduPbc899s1F0scL2wBv+k+OKa0Mdab3+PLlTLhRRw1hYNTj/WS1KEwjCrjaxwrV5raO59nFWo0Vb7uT+Dmo4M9zmIr/wAC/wCrhO/1Ukqih0hIQVKJ2AGTmva4Wy6WtLPpjLgS42l5sPoJHCrcbndJ9RBqf8cMNI3lvDMdD9iFAWgSiszA7jkeow6hdd0tM+zSTGuEVyO53BY2V5g8j7K4VGm7SeoxqJtOmb84uRGkHqozzp4nYjxHYwo7qScYGdwdtwaX7vp+6WVa0zoT7SEqKQ6UHgVvzB5YNSjlN7s5cHevL2SprKA3tYqlvmDsfsdVGk1rnNYJrUqqyqgCyTUlpfUkrSd/g3uGoh2G6HCkH46OSkHyKcj21FZrXi3qQCY2oNQvvaBNZuMKPNjK42JDaXW1eKVDIP0GvekjoSmrndF2n3HFFSkMKZyfBC1IH1AU70L1UbrzQ7dFFFFCmiiijuoQvl3pn/ORd/mfsk0jk07dNB/tIu4/9n7JNI9VzmvFWof3v5n1QTXtChv3GW1EjIK3nlBKU/8AfyrwJ2poiLOi7Gu5uFLd4uCFNw0rG8dv5TxHl/XhHjSZpC0Ub/o4D92GqZY7N2zquwaMSeHucgi8ahY0QhdosCkGcjsTblwhSyvvbaB2GO88h5mlKRcbldU8UqRJkcQUpKn5C3AnYgnfbOCe7vrhjqEh8qORthsr3wOZJ8SdyT4mnc3K0zdOxrbGtzCJbeFlxLagkqUcLKd/jYCee3OuCMQ0o28ScTrz5LQMpmDheDWgYDTlxPE5pTjx1tqQWyUqGFJUgkEeYPcad3GdQ9IDrTPojjqmlKUlLPEQAcY4s7ZGPjHxNTemdBMtRm7rfwtEdRHUsNDDj48f3U+fPwppYXJkxnXXGjDtUcYatkQloSF8OQgq2KttyT3d1OeGFweRUhJgZLcLC6jXabga8B58ClBrogucRoS5U6Bb0oOzjkkDhPrGd68D0XqTwxY18tLi30peSyH1JLoOeFQBG/fvTSymLqSIqfemmIzUfDaS44G2WxjknkB/WuPUTmlbtFSi23K1y5keOhpCGH0laSOQxnJoF8uunPl01UwyG4XtBoOOJ3090l3To5vdoJfMVxQaOS7GXx8BHmndJ9dRGq77c9QdWJwCQypRSEKVwkHGMgncjHPnvTlbrlMkOphSZLzN0QnhgzQ4UKUruZcPyknuJ5Hbka8Uqa1IgNahg+gTFnhRPabCQpWcYdQPP5QqRiN69K0Et1HHUDUefBcBpGRZ3m67Q8NK6Hy4qr22nY7heb5hIV2VEKGCCCCNwQQKnLVr++2p4svS3JjKtnI09wutLB7iVdpB88keIqXVa06bv7QusRl2OyoKWlSSoFHMFJGMnIGDnHjUDrCfb7pc3pUKK1HadSFuoCCHFLVueLu+N4bYrjw2R/ZuZUEVropwOdGwyNfRwNKa9F2aossF2A1qKxIWi3PrLb8ZXxobw5oPln+oxsRSqandF6hZt7z8G5njtsxAZlpPIJ5Id9ac4P7pz3Vx6jsUjT9yciPZW2e0y73OI7iD/wDvrrkJMbzC88juPcemKlaIg9nbsFNxsfY+uCiyc1jNGcVrneripgL7A6AvzVWT5/7ZdWDVfdAP5qbJ8/8AbLqwagvTwfLbyCKKKKE1FHdRRQhfLPTSf7Sbv8z9kmkyMwuXIbjtlAW6oJTxq4Rk+Zpy6az/AGlXj5n7JNIi+0k4JB8R3UhwONF420U/kOvZVPqmhbNo0g4V3BaLldWwFphoOG2e8KcUeQ7/AB8B30pXS7SdRTnJUp7rlrAKuEFIUAeyhA+Sgdw5nmd6m9WJF4sNqvakhT7qFQ5H7zjeVIUfPAUPbS+wfgT1bhTxJCsYwEpzyzVeyMBb2jsXZHhQ5DgtO2EM/qjFGYEcajAnc+iy2z1auwvCgArHeM93hVidG1kYnSlTriniiwkhau7jJPZb9p+rNI7ICihJcUpSUgqTjZQqy7XIbttlt1tTs9JbXOc88q4EfUD9NWnVpQaqjEAX1OQx+w8/KqcV3Y3pS2ZTRHF2W3Y5CXGh3BPcR666ZNkipjRLU1duqeaSpsB1XCp5avjFR3B7vVioDTd3gLlgJktOqZytaUKzjhSVb/4TSy5qaXNL06a84pAy6W0bAeASPGq8ULnyEDADFWpbUGxVeLxdh6fhIOobm5IubvE6p1PGtSeI8QQONQSE+A4QOXOlC6KKp7ixz2IPeNqvno/6KIK7c/K1XBTKn+kuMpaW4rhaQ2eDGEkAkkE58MUyS+inRD7akq09ER5tlSD9INSd8SjY8toStizfBJXMD6gV0xVXaBaXqSwuuXC6ttKiu9Uh2Q7le6QUAcyQDmnu4sMI6i6SEqlvrbDbmMobWtPyikjiyefdSRpnTzmnr9PtjscyYzssojgqwl1KACR4ggOJ38jTTd2rkLZcFpWlZbcbdYjt5PAkZSpOflZGDU53Xyxwdh74c1lBhifJE5tDnjuBXLLda3Dh1Vb3Yj6ECS0kqj8I4cgc2/UcbedVPcGll5TZISn1cgPrp0ssuRHmOvvMOxVhYcyteUqOeYHd3VzansT8/Ubka2MqUuUA+3wAdlJHEc52AG+SdhVgMDHXBkcR9/3mqhcXi+44jA8dvQjokLq+FQW0rtAFQc7h5Ed+1MVn1JCkwE2W+NLfgoGWXG8l6H/y96kfWnlgivR7SMgFBZvVpcWpPCGg+oJUfAOFIbJ/vUvm2Sffb3vdbcbmpcDQDieFSHFqCUjHlnPsqMsLXt7+muys2eZzHdzlTfgQpS+aZNsiN3GLOjTbc8cNPIVhStz3d/I5x4chUCTTDruWgXhNoi9mFaWkxmkjlkAZPr5fXS5moWRz3RBzzWvpp40TLYxjJi2MUA9dacF9h9AH5qLJ8/8AbLqwqrz3P/5p7J8/9surDpq2YPlt5BFFFFCaig8jRR3UIXyt02H+0q8fM/ZJpFJp46bT/aXePmfsk0ik0o5rx1pH9z+Z9VOpIOgV8Xybujh9qd/6movSGn5V6D0gtS3IEMJMgx0BxSUqzjCSdxsckZI8KkJq+p6P4eOb1zWv/CheP6VG6Y1PO06kdW+Q0E4KUK7SSTvju9h2Pr3qtCHXH3M7xzWlOG1jD60ujLPX3Uxd9MuWlSZTLjiozhJShzAWhIxuQNsbgeNTd7MNm7W2W9eY0XqoDDfUONOElPB4pGO8mlSffXru6AogNAhSck8bh8T3bDOANhnxru1WgzYtnmJIAcjBhSjyCkHG/sIq3DE9xaHuxxy/KQx0bS8NFRhn+KdEy6StdqRMfXAvDMhtUR1op6pwLyU4KirGBz5fRWUWWFFJZk3VjgdSU9WuO4OJPI743qB6PimPqFTBUlxxxC2W1IOUqJ8PXjarTtmn5mp7HFSxChMx8OgzZGRxnIAUlI7SxzwRwjbnXbj2TEXjSg248EOAmjDWsFcd+HFY0tqFLLgs1wuvpi1HigynjhT6cDLRJAytJGRndSVd5BqZv13i2O3uS5ryWUAYTxc1q7kpHefIVzt9FEBrsTHnLj1rYQJIZQFRFAn4rZyFNqBwoHJyAfMQcLQMaa3KfkQTIDLiorLOVFEgpOOsLi1KKWs47KeeCMnlVKf4eHy1ZkV6WxfE5YbPcmxeMs/08cVHWQtrmOTbjPT6e80QiOsE+ioKsltOBjOAniO5JHPAr2ldVwyQZSeEtnJ4CMb862uPRtc4TaHWJwfUhkra60dWpSkjYhYyMZHeAfOoC9yrl79Xt65KeL6+qYUle2MjIIxtjA5irktjBb3DTLDDdecFolvl07ak1xx2PFcMiPGdkoULiyOFW46tRynvFRer5PorVrdjPIcIjDCwk8KwFnYg8092DzrxuxcjF1Ed1LylK4AtvOCDzIzXPq5aUPx4R4cRIyGlZOwVjP8AU0/si26Sa57eyS17SwgNArTf7krmm6skm1pliWVS3VFpaFSVrOw3K2j8H1Z3ASAMbb1GaJcMjVdsW+tS1Gazuo5OwURz9QqNXhCuqWU5KT2BnhJ8fXXTpl4x9RW95PDhMuOcp5Z6wA/Uqoz1dG4cCn2VoZI08R6rXUClG/XNSuZlOZ/xGo7i3qX1i2GNVXZschJUfpAP+dQuahZ8YmkbD0U7QKTPB3Pqvsn3P35p7J8/9surDqu/c+fmlsfz/wBsurEqRW3D8tvIIoooriaijuoo7qEL5T6bTjpMvHzP2SaRFGnnpvOOky8/M/ZJpDJpa8hafnP5n1U42BctDSGU7rtcz0laRz6pQIUfYFE/3TS1BebDwakpSsJHaSBgqPr8xUvpqZJhX6KYywkPrDLqVDKVoPMEVFaoTHj3ubFiMpZYZkuobQPkpSQOEZ7s5OO7NIs9WSuj0PeHjn5rQkAls7JdR3T4ZHpgpbU7lsbvL7VoaXHjI4QhDh4lJOBntfTUpbJMaXD945clpDfpAUmYlKnW2Rg8SsJ3IOB/U0tuSXGeBLN+cICRtlzs/Rn/AL+NdsN4tPIkh3hkA8RdYcb4VnuVgqBSfEY5+FX8TWmCoN7tCcaeatLTWjNNw7affyc9HfdXmPdojgXCKe4cY+KT38fD5GrYYdkxGWkCNHcYCEpbVFcCU8AAAwlW2MDuUa+fIVxdaWudZ5q4U1f+2ZbU2W3/ABJRxFJz39/nUrZdeuWrIUo2dROV9QOthOHxWznLZ80lPrNVnPtEeLxeG4+4z6V8FrWaSzPwZ3T6+Jw608VfsWW3IWhoZbcSMhtxHAsjPPB5jzGa8WbcmFDwvsJSnKlLV2eXMZOw+iq4i9ICC0hycURWyQpMltzrI2e5SXObZ/5gPWa6HOly13oJS1co8hxjCEssIUpxxX/qJRjcny2T4jOamydrm3hkrD4nNdddn+/vFNsjieTiPHcdSocIWshtJG/Iq3Iz4A0u3zT9jblRn9TzSHuEhqFCClvyQTnGMcSgDncJAGTvSveOkp6OpTKpSretYyGmCl6a55k7oa9faPmKUVaguVwL7bChaYru77yHeN93zdfUeInyB9tQbPLLhCMN9OuvglyxQQ/ONTtr008T1XvqCBCsNycmrkICG3Ulm2K+Ek9Vnm6UEobPLYk5xjINIE56Xd7g++2048taipfAgqGTnGfbUvdZUcMCBEWtuMlXEeFTXE6r9NRK8k+ulyYUnhb9LZjNIOUNZLiv+dRQCOI+vYbcuduNrw2khqeiynOY91Y20HVdN6sFws7ESXcYamEymS42taccQyRsOf8AnW2jYC7rqKAlGOrbdS+4QMAIbPEpXtISPWajLxIJbjAXEzUob2BzhHkAeQ3O2x2O24phblm3aDkybelLEiVNVFfeHx1N4BCQe4AKxgeZ50i1uLWXWZuw66q5YWXn1fkMemigdQXBN0vtwmoOUPPqKT4gbD+lR+awAEjFYzmmxsDGhoyCU9xe8vOq+y/c9/mlsfz/ANuurFquvc9fmksfz/266sWoHNb0Py28giiiiuJiKO6ig8jQhfJ3Th+c68/M/YopDJp66cjjpOvPzP2KKQiagvJWgf2v5n1WUSVxXmpKN1MrS4B44NdutoSXJiLvE7cS4jr0LHIOYHGg+ZwFD2+FedutLt064pdZjssJCnXniQhGThI2BJJPIAePhU6445p+O1piGiPcZanuOSCwH0l4nstNpUNuHbO2SpR8KqyOpKCzPXl+06q7ZnAQObJlgRzyy449EvWZ3TvvRN98xMM3s+jFhSQkb9riz5cq42ZUZl0ehhba1EDrnyk9WPEAD66e7xpfV1gtyrldNKRYsNIBW8qAwQjJwOLAJG5768hY9Ti4uWwabhKmtxvTFMJhMFQZ/T27vr8qf/IdsOv4S+xaCQb3/P5Syi6uMv8AAl519ScfCBYSCfIAHly506WbTkq/W33yvCeohY4mlLISp4fpqO2EDuz8Y78hvC2KZdb5cGrdabTAly3gShpuC1lQAyeYwNvGu9fSBqCU+iA+2xKeS51SWFRULPGDwhITjnkY2qvapLRIy5HQbmuNOidY3WWJ4lkBO2GFevko2Upy0zFCzOKU2vIV2CWngeY6s/Gz47DzryXIucVpfUQYdsS7s4uI1wKWn9Er34fVy86fJ8vXeloCrnc9LRo8UY43lw2SE5OBxY3G+BvXM3rfVNwssm8sWCCu2xVcD0lMJrgQdtjtnvH01XjiIZRzanev4/dFpS28GS8KimNLv5w/a1UDY9Mwrq0S26WZg7YBHwiT4nO6x47kEVB6jmXS2ylwZ7K2HGsEIQrCCDyUnbcHuP8AnTOxqXUNwtsq8Q7RCVCgLSHn2obWGFHkTtkesUCXrDVLEGUm1R7g3KeXFiKXFZVxuJBUpCeLcbJJ8NqnZXWiBxqQWnQnI9Ei2z2a1BpDCHDYZjr5qupE9SmEOLfD7SzwrjO4yOfeN+7IO2MjnvXtYHdLCen33RczFweLqlt8XI4xt44qwZ+kNcW+G/NmaPhMxo7anXXFwIxCEJGST6hQvReuURTK/AmItnh4+JFsjLJTjOQACTtWgLU7YdfwqBhFKUd/z+VUi0Nvy1JYSpbfFgJG6lZOyR5nlTHqki02q3af4kmS2VSpfCcgOKz2fZnH93zphiTLzGtn4QsWa1NwWJIY9JFvYSEvY+LsAoHB7vpqJvOkFXeQ5eLTLjrbnhbzUN1ai+FpGXGgeHBKfkgnJTjvpL5b0jTJg0ev/lSrMDmiNzWVvEDPDDhjjU0CTSaxmsZHMHnWua0VVAX2f7nnfojsXz/266saq59zx+aKxfP/AG66sakHNb8Py28giiiiuJiKO6iihC+SunXKelC8gjmGD/8AEmkHNW37pWyLg6wiXZKT1NwihJVjbrGzgj/CpNVATUaLy1qaWzOB3TRaZSWYdvTECVKPWrSFclzwOwF+QTgo8SfM1E6Uu9ygaqt0+3Mel3BmQHUNOnHWK3yCe7bO/dzrgjy1xQ6kNpead4eJtSintJOUqBG4UN9/M1vNZevD/vlBShuQs5fZS8EKbcHy0kkEhXPI5HNVAy4517I6+/744q7HdkDSzNtMNdMun4wxfdTx4N+st9vLcbUFilg9fJjTJBXHlKJzgb778vA42po/CpVu6SJ12aAU6zpxCUIJ2KknYf8ATVMyImpZ7aWpT0mS2k5CHZiFJB8cFVeotmqnHlP9bJU6tHVKWZyOJSP0SePl5VW7CooZRrry9j1Wl2tHXhGdNNq+6t3Sd80/p7UbF5tAC39SuBbbR/8ABshJW6B63AB9XdVZWe6zrdrpqdbY6ZUxi4OOtMqOA4QtWxPdtnfu51G2jT90b1NaLYp022RcJLbDchpxKi2FrCOLsK7s8sim9fRC+mW46m7Xc8EZyZ1SLSv08lEhLJIY6ziIJXxJWFbgK22qzDZbt437wI9/tRVpHmUNAZdumvpvxqV3ahjwtRWq9XduHf7HP4g8/FlPlxiUsqyAN99+XgSNqYrVd4VgjWvST13tqYfob0e4QluYdkvP47QHkdhnxpF1BpV6Fbri67rG5XGfa7ki2ojNR1LQ5KUFKb4V9ZtsnBJTlKtsHnXrN6JbmdSOW1y+oW8q3OzW5slKm0uPtOBpbJUo5GHMJC+RHCQMGlfwZXC659Bj7a+P6FY7djXX2x1OAz4k6b/uantG6jV0dab1Mw/HRNQ1cWmX21DIfZICVY9aVZ+quXXL9vtvR9bIdllrXC981y460qIUlDiFkJyN9uXj499RDnR9dVuSoVy1O/Hdjx4s+6sTAoGPGW1xKcIKvhC2oBsp55Kcc9onVGkXtNaVtc5y53SQxPaYlNMqi8MVBdQV4C+sPbA5jg8d6m2xPvh5djWp2OHvXqlvlAiMYZhSgOox9qdFL9IN5ek6U0a16Q/lq2LbX8KrtZ4T2t9+ffT8/cYL+v7bd/fua1PgwWlptrOUh9CAocyeE5zuPL21Srlg1HKjsh5CnWUIHVJXMaIQkgbAFe3dtWHbdqUyESXHHjIbGEPGa2VpG+wPHkcz9NLfBVoaJQCL22pw6KUcpDy4xkg3d9Binm56hNy6Nbw4prqFS9RKllnvbz8n2ZpVsk59u3ziFLS0gtuMqR8dMvPwfB5nfPkPIVGOQ9QPtrZedcU24vrVpcmI4FL/AEldrGfOsPajTbkNwbey076JxFEzjVu6oYU4E8jjkknkADTmxd0sZ3qmvIJDmVcHv7tBTHXNeGqzG9/pfowQnJBeS3/s0vEfCBH7oVnHt7qiAd61GwxWU57gVHuA5k+FacbbrQ3ZVHm84lfaXueUkdEVhyMZD5Hq69dWNS50c6fVpfQ1js7gKXYsNtLoPc4RxL/6iaY6Uc1uRijACiiiiuKaKKKKEJN6VtCDXmk34DQQmewevhrVsA4AeyT4KBI9oPdXx3JjvQ5DsaS0tl9lZbcbWMKQoHBBHiDX3tVX9LHQpD1zxXW1rbg3tKcFah8HKA5BeOR8FD1HPdyizrdZDJ32Zr5UzXk42hz4yQfXUxqPS960nNMO925+C7nCS4nsOeaVjsqHqNRG4qQCxLpBoViPBZkSWWSW2g44lBWobIycZPkM5qb/AAIjh0oVebUE8HEHEqBSpWM8I3BzgpP94bZ2qDNeZSnOeEZ9VSTWEDMKes1hVFch3aBfrdCfZU1JbU4QFNKGVAlJ5lKkpB2Pxhz3rrkWebaWZz7Wp4yk3BoieppQUpSAvj8ckcaU44cbnHKlQgeA+ivPgSNwlI9QoTWyAClPNNcOPdNOuw2IV/jMMGcJZWlKFoYfaQrq3DnO5SSUjlvvvXYj38kWp6O9rNDrLyFp6iQsPOOtvBHGElSirtcCBw5AyPk86RuFIOQkD1CtSlJB7I357V2ik2WmH3TzPiXuTKuDs/VsVUp+ELe+ZASFPso4T1WT8ocABzg8ScZVnJ4XdOSL0Yb83UUF5Qjx4zasJPVNholKDgjdIASfMjc0pFIHJI+itChJ3KEn1ipAKXaA5jzTENCsKGV3u0NkqwOJY7aeEniTjnuMY9vIGuK+aUYs7HXIuMGX8MWS21stOCvtEZPZIRkH94VE4AzsPorGyRsAPUKkuXhTALz6lsfJH0VnOKzzoAyQkA8ROAO8+quqKxVs+556MndY6pbvc1g+81pdDilKHZffG6Gx4gHCleoDvrboz9zvqDV7zM6+NP2Wz5CiXE8Mh8eCEH4oP6SvYDX1fYbDbdM2mPabTFbiQoyeBtpHd4knmSTuSdyaW5+gV2zWYk3nZLvooopS1EUUUUIRRRRQhFFFFCF4TIES4x1R5kZmSwr4zTyAtJ9YO1J8zoT6PpzinHdMQ0KO/wAApbQ+hKgKd6KFB0bXf6FVX34g+jr9nR/FPffrH4gejn9nU/xT336sKiiqj2Ef0joq9/EB0cfs4P4p779YPuf+jc/+XE/xT336sOiu1R2Ef0joq8/J+6N/2cH8U99+sfk+9G37OD+Ke+/ViUUVKOxj+kdFXX5PnRt+zY/i3vv0fk99Gv7Np/i3vv1YtFFSu9jH9I6KufyeujX9mx/Fvffo/J56NP2bH8W/9+rGooqUdjH9I6Kuk+566M0qz+DKFeRlPEf/AHpj0/0d6S0usOWbT1thujk6hkFz/Gcq+umKiipXRGwZBHKiiiuKaKKKKEIooooQiiiihCKKKKEIooooQiiiihCKKKKEIooooQiiiihCKKKKEIooooQiiiihCKKKKEINFFFCF//Z" alt="Logo SIM Santri" class="auth-logo" />
+            <div>
+              <h1>SIM Santri</h1>
+              <p>Pondok Pesantren Tahfidh Anak Nur Yanbu&#39;ul Furqon Tersobo</p>
+            </div>
+          </div>
+          <div class="hijri-line">
+            <span id="authHijri">-</span>
+            <span id="authPasaran">-</span>
+          </div>
+        </div>
+
+        <div class="seg">
+          <button type="button" id="modeLoginBtn" class="active">Masuk</button>
+          <button type="button" id="modeSignupBtn">Daftar Akun</button>
+        </div>
+
+        <div id="authMsg" class="msg msg-err hidden"></div>
+
+        <form id="loginForm">
+          <div class="field"><label>Email</label><input id="liEmail" type="email" required placeholder="nama@pondok.id" autocomplete="email" /></div>
+          <div class="field"><label>Kata Sandi</label><input id="liPass" type="password" required autocomplete="current-password" /></div>
+          <button id="liSubmit" class="btn btn-primary btn-full" type="submit">Masuk ke Dashboard</button>
+        </form>
+
+        <form id="signupForm" class="hidden">
+          <div class="field"><label>Nama Lengkap</label><input id="suName" required placeholder="Nama Anda" /></div>
+          <div class="field"><label>Email</label><input id="suEmail" type="email" required placeholder="nama@email.com" autocomplete="email" /></div>
+          <div class="field"><label>Kata Sandi (min. 6 karakter)</label><input id="suPass" type="password" required minlength="6" autocomplete="new-password" /></div>
+          <p class="muted" style="margin-bottom:10px;">
+            Akun pertama otomatis menjadi <strong>Admin Induk</strong>. Pendaftaran berikutnya otomatis sebagai <strong>Santri/Wali</strong> hingga Admin Induk mengangkatnya menjadi Ustadz.
+          </p>
+          <button id="suSubmit" class="btn btn-primary btn-full" type="submit">Daftar &amp; Masuk</button>
+        </form>
+
+        <p class="muted" style="margin-top:12px;text-align:center;">
+          Terhubung langsung ke <strong>xgwyacergmeduirpnibg.supabase.co</strong> (Supabase PostgreSQL).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appScreen" class="hidden">
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <img src="data:image/jpeg;base64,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" alt="Logo SIM Santri" class="top-logo" />
+        <div style="min-width:0;">
+          <div class="title" id="topUser">SIM Santri</div>
+          <div class="sub" id="topRole">-</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button type="button" id="refreshBtn" class="btn btn-sm" style="background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.3);color:#fff;">Muat</button>
+        <button type="button" id="logoutBtn" class="btn btn-sm" style="background:rgba(255,255,255,0.18);border-color:rgba(255,255,255,0.3);color:#fff;">Keluar</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <div id="globalMsg" class="msg msg-err hidden"></div>
+
+      <!-- TAB 1: DASHBOARD (Berbeda per peran!) -->
+      <section id="tab-home"></section>
+
+      <!-- TAB 2: ABSENSI SELFIE -->
+      <section id="tab-absen" class="hidden">
+        <div class="card">
+          <h2>Absensi Selfie</h2>
+          <div id="absenMsg" class="msg msg-ok hidden"></div>
+          <form id="absenForm">
+            <div class="field" id="abSantriWrap"><label>Santri</label><select id="abSantri" required></select></div>
+            <div class="grid2">
+              <div class="field"><label>Sesi</label><select id="abSesi"><option>Subuh</option><option>Dhuha / Sekolah</option><option>Ashar</option><option>Maghrib / Tahfidz</option><option>Isya</option></select></div>
+              <div class="field"><label>Status</label><select id="abStatus"><option>Hadir</option><option>Terlambat</option><option>Izin</option><option>Sakit</option><option>Alpha</option></select></div>
+            </div>
+            <div class="field">
+              <label>Foto Selfie (Kamera HP)</label>
+              <input id="abPhoto" type="file" accept="image/*" capture="user" />
+              <img id="abPreview" class="preview-img hidden" alt="Preview Selfie" />
+            </div>
+            <div class="field"><label>Catatan (opsional)</label><input id="abNote" placeholder="Contoh: Tepat waktu" /></div>
+            <button id="abSubmit" type="submit" class="btn btn-primary btn-full">Simpan Absensi Selfie</button>
+          </form>
+        </div>
+        <div class="card"><h2>Riwayat Absensi</h2><div id="absenList"></div></div>
+      </section>
+
+      <!-- TAB 3: KELOLA USTADZ (ADMIN INDUK ONLY) -->
+      <section id="tab-ustadz" class="hidden">
+        <div class="card">
+          <h2>Kelola Akun Ustadz &amp; Santri</h2>
+          <p class="muted" style="margin-bottom:8px;">
+            Admin Induk dapat mengubah peran akun yang sudah mendaftar menjadi <strong>Ustadz Pembina</strong> atau menghubungkan akun <strong>Santri</strong> ke data induknya.
+          </p>
+          <div id="ustMsg" class="msg msg-ok hidden"></div>
+          <div id="ustadzUserList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: DATA SANTRI (ADMIN & USTADZ ONLY — USTADZ SCOPED TO OWN SANTRI) -->
+      <section id="tab-santri" class="hidden">
+        <div class="card">
+          <h2 id="sntFormTitle">Tambah Santri Baru</h2>
+          <div id="sntMsg" class="msg msg-ok hidden"></div>
+          <form id="santriForm">
+            <input type="hidden" id="snEditId" />
+            <div class="grid2">
+              <div class="field"><label>NIS</label><input id="snNis" required placeholder="2025001" /></div>
+              <div class="field"><label>L/P</label><select id="snGender"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+            </div>
+            <div class="field"><label>Nama Lengkap</label><input id="snName" required /></div>
+            <div class="grid2">
+              <div class="field"><label>Kelas</label><select id="snKelas"></select></div>
+              <div class="field"><label>Kamar / Asrama</label><input id="snKamar" placeholder="Asrama 01" /></div>
+            </div>
+            <div class="haf-box">
+              <div style="font-size:12px;font-weight:800;color:var(--em-deep);">Capaian Akhir Hafalan Al-Quran</div>
+              <div class="grid2" style="margin-top:6px;">
+                <div class="field"><label>Juz</label><input id="snJuz" type="number" min="0" max="30" step="0.5" value="0" /></div>
+                <div class="field"><label>Halaman (1-604)</label><input id="snHalaman" type="number" min="0" max="604" value="0" /></div>
+                <div class="field"><label>Surat Terakhir</label><input id="snSurat" placeholder="Al-Baqarah" /></div>
+                <div class="field"><label>Ayat</label><input id="snAyat" placeholder="1-141" /></div>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>Nama Wali</label><input id="snWali" placeholder="Orang Tua" /></div>
+              <div class="field"><label>No WA Wali</label><input id="snPhone" placeholder="0812..." /></div>
+            </div>
+            <div class="field hidden" id="snOwnerWrap">
+              <label>Ustadz Pengampu (khusus Admin Induk)</label>
+              <select id="snOwner"></select>
+            </div>
+            <div class="row" style="gap:8px;">
+              <button id="snSubmit" type="submit" class="btn btn-primary" style="flex:1;">Simpan Santri</button>
+              <button id="snCancelEdit" type="button" class="btn hidden">Batal</button>
+            </div>
+          </form>
+        </div>
+        <div class="card"><h2 id="sntListTitle">Daftar Santri</h2><div id="santriList"></div></div>
+      </section>
+
+      <!-- TAB 5: NILAI, HAFALAN & SPP (Form input HANYA untuk Admin/Ustadz!) -->
+      <section id="tab-nilai" class="hidden">
+        <div class="chips" id="nilaiSubTabs">
+          <button type="button" class="chip active" data-sub="nilai">Nilai &amp; Hafalan</button>
+          <button type="button" class="chip" data-sub="spp">Keuangan SPP</button>
+        </div>
+
+        <div id="sub-nilai">
+          <div class="card hidden" id="nilaiFormCard">
+            <h2>Input Penilaian &amp; Hasil Akhir Hafalan</h2>
+            <div id="nlMsg" class="msg msg-ok hidden"></div>
+            <form id="nilaiForm">
+              <div class="field"><label>Santri</label><select id="nlSantri" required></select></div>
+              <div class="grid2">
+                <div class="field"><label>Mapel / Setoran</label><input id="nlSubj" required value="Tahfidz Al-Quran" /></div>
+                <div class="field"><label>Kategori</label><select id="nlCat"><option>Tahfidz</option><option>Diniyah</option><option>Umum</option><option>Akhlak</option></select></div>
+              </div>
+              <div class="haf-box" id="nlHafBox">
+                <div style="font-size:12px;font-weight:800;color:var(--em-deep);">Hasil Akhir Hafalan (otomatis update profil santri)</div>
+                <div class="grid2" style="margin-top:6px;">
+                  <div class="field"><label>Juz</label><input id="nlJuz" type="number" min="0" max="30" step="0.5" placeholder="5" /></div>
+                  <div class="field"><label>Halaman</label><input id="nlHal" type="number" min="0" max="604" placeholder="112" /></div>
+                  <div class="field"><label>Surat</label><input id="nlSurat" placeholder="Al-Ma'idah" /></div>
+                  <div class="field"><label>Ayat</label><input id="nlAyat" placeholder="1-50" /></div>
+                </div>
+              </div>
+              <div class="grid2">
+                <div class="field"><label>Tugas</label><input id="nlTugas" type="number" min="0" max="100" required value="88" /></div>
+                <div class="field"><label>UTS</label><input id="nlUts" type="number" min="0" max="100" required value="86" /></div>
+              </div>
+              <div class="grid2">
+                <div class="field"><label>UAS</label><input id="nlUas" type="number" min="0" max="100" required value="90" /></div>
+                <div class="field"><label>Catatan</label><input id="nlNote" placeholder="Mumtaz" /></div>
+              </div>
+              <button id="nlSubmit" type="submit" class="btn btn-primary btn-full">Simpan Penilaian</button>
+            </form>
+          </div>
+          <div class="card"><h2>Daftar Nilai &amp; Hafalan</h2><div id="nilaiList"></div></div>
+        </div>
+
+        <div id="sub-spp" class="hidden">
+          <div class="card hidden" id="sppFormCard">
+            <h2>Catat Pembayaran SPP</h2>
+            <div id="spMsg" class="msg msg-ok hidden"></div>
+            <form id="sppForm">
+              <div class="field"><label>Santri</label><select id="spSantri" required></select></div>
+              <div class="grid2">
+                <div class="field"><label>Bulan</label><input id="spMonth" type="month" required /></div>
+                <div class="field"><label>Status</label><select id="spStatus"><option>Lunas</option><option>Sebagian</option><option>Belum Lunas</option></select></div>
+              </div>
+              <div class="grid2">
+                <div class="field"><label>Tagihan (Rp)</label><input id="spBill" type="number" min="0" required value="450000" /></div>
+                <div class="field"><label>Dibayar (Rp)</label><input id="spPaid" type="number" min="0" required value="450000" /></div>
+              </div>
+              <div class="field"><label>Metode</label><select id="spMethod"><option>Tunai</option><option>Transfer Bank</option><option>QRIS</option></select></div>
+              <button id="spSubmit" type="submit" class="btn btn-primary btn-full">Simpan SPP</button>
+            </form>
+          </div>
+          <div class="card"><h2>Riwayat SPP</h2><div id="sppList"></div></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ISLAMI -->
+      <section id="tab-islami" class="hidden">
+        <div class="card">
+          <h2>Kalender Hijriah &amp; Pasaran Jawa</h2>
+          <div id="calInfo" style="margin-bottom:10px;"></div>
+          <div class="row">
+            <button type="button" class="btn btn-sm" data-off="-1">-1 Hari</button>
+            <button type="button" class="btn btn-sm" data-off="0">Standar</button>
+            <button type="button" class="btn btn-sm" data-off="1">+1 Hari</button>
+          </div>
+        </div>
+        <div class="card" style="text-align:center;">
+          <h2>Tasbih Digital</h2>
+          <select id="tasbihSelect" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;"></select>
+          <div id="tasbihArab" class="arabic" style="text-align:center;font-size:24px;"></div>
+          <button type="button" id="tasbihBtn" class="tasbih-ring">
+            <span class="tasbih-num" id="tasbihCount">0</span>
+            <span style="font-size:11px;color:#A7F3D0;">Ketuk Berdzikir</span>
+          </button>
+          <button type="button" id="tasbihReset" class="btn btn-sm">Ulangi dari 0</button>
+        </div>
+        <div class="card"><h2>Doa &amp; Shalawat Harian</h2><div id="doaList"></div></div>
+      </section>
+    </main>
+
+    <nav class="bnav" id="bottomNav" aria-label="Menu utama"></nav>
+  </div>
+
+  <!-- MODAL / HALAMAN CETAK PDF LAPORAN PER SANTRI -->
+  <div id="printOverlay" class="hidden">
+    <div class="report-paper">
+      <div class="no-print row" style="margin-bottom:14px;">
+        <strong>Pratinjau Laporan PDF Santri</strong>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="doPrintBtn" class="btn btn-primary btn-sm">Cetak / Simpan PDF</button>
+          <button type="button" id="closePrintBtn" class="btn btn-sm">Tutup</button>
+        </div>
+      </div>
+      <div id="reportContent"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var SUPABASE_URL = "https://xgwyacergmeduirpnibg.supabase.co";
+      var SUPABASE_KEY = "sb_publishable_tOtQ9yKCtComRt44do9TjQ_9XGWf-gV";
+      var PONDOK_NAME = "Pondok Pesantren Tahfidh Anak Nur Yanbu'ul Furqon Tersobo";
+      var LOGO_DATA_URL = "data:image/jpeg;base64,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";
+      var KELAS_LIST = ['Kelas 1 SD','Kelas 2 SD','Kelas 3 SD','Kelas 4 SD','Kelas 5 SD','Kelas 6 SD','Kelas 7 MTs','Kelas 8 MTs','Kelas 9 MTs','Kelas 10 MAN','Kelas 11 MAN','Kelas 12 MAN'];
+      var PASARAN = ['Legi','Pahing','Pon','Wage','Kliwon'];
+      var HIJRI_MONTHS = ['Muharram','Shafar','Rabiul Awal','Rabiul Akhir','Jumadil Ula','Jumadil Akhir','Rajab','Syaban','Ramadhan','Syawal','Dzulqaidah','Dzulhijjah'];
+      var DOA_LIST = [
+        { title: 'Doa Sebelum Belajar', a: 'رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا', l: "Rabbi zidni 'ilma, warzuqni fahma." },
+        { title: 'Doa Kemudahan Menghafal Al-Quran', a: 'اللَّهُمَّ ارْحَمْنِي بِالْقُرْآنِ وَاجْعَلْهُ لِي إِمَامًا وَنُورًا وَهُدًى وَرَحْمَةً', l: "Allahummarhamni bil-Qur'an, waj'alhu li imaman wa nuran wa hudan wa rahmah." },
+        { title: 'Shalawat Thibbil Qulub', a: 'اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ طِبِّ الْقُلُوبِ وَدَوَائِهَا', l: "Allahumma shalli 'ala sayyidina Muhammadin thibbil qulubi wa dawa'iha." }
+      ];
+      var TASBIH = [
+        { label: 'Subhanallah (33x)', a: 'سُبْحَانَ اللَّهِ' },
+        { label: 'Alhamdulillah (33x)', a: 'الْحَمْدُ لِلَّهِ' },
+        { label: 'Allahu Akbar (33x)', a: 'اللَّهُ أَكْبَرُ' },
+        { label: 'Astaghfirullah (100x)', a: 'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ' }
+      ];
+
+      // Token sesi HANYA di memori JS (tidak pernah disimpan di localStorage)
+      var sessionToken = null;
+      var currentUser = null;
+      var myProfile = null; // baris public.app_users milik user login
+      var state = { users: [], santri: [], attendance: [], grades: [], finance: [], hijriOffset: 0 };
+      var selfieData = '';
+      var tasbihVal = 0;
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[<>&"']/g, function (c) {
+          return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+      function safeImg(src) {
+        if (typeof src === 'string' && (src.indexOf('data:image/jpeg;base64,') === 0 || src.indexOf('data:image/png;base64,') === 0)) return src;
+        return '';
+      }
+      function el(id) { return document.getElementById(id); }
+      function rp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+      function todayStr() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+      function timeStr() { var d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+      function monthStr() { return todayStr().slice(0, 7); }
+      function predikat(n) { return n >= 88 ? 'A' : n >= 76 ? 'B' : n >= 65 ? 'C' : 'D'; }
+      function normPhone(p) {
+        var digits = String(p || '').replace(/[^0-9]/g, '');
+        if (!digits) return '';
+        if (digits.indexOf('0') === 0) return '62' + digits.slice(1);
+        return digits.indexOf('62') === 0 ? digits : '62' + digits;
+      }
+      function getRole() { return (myProfile && myProfile.role) || 'santri'; }
+      function isAdmin() { return getRole() === 'admin'; }
+      function isUstadz() { return getRole() === 'ustadz'; }
+      function isStaff() { return isAdmin() || isUstadz(); }
+      function showMsg(id, text, isErr) {
+        var b = el(id);
+        b.textContent = text;
+        b.className = 'msg ' + (isErr ? 'msg-err' : 'msg-ok');
+        b.classList.remove('hidden');
+        if (!isErr) setTimeout(function () { b.classList.add('hidden'); }, 4000);
+      }
+
+      function getHijriInfo(offset) {
+        var d = new Date(); d.setDate(d.getDate() + (Number(offset) || 0));
+        var jd = Math.floor((d.getTime() / 86400000) + 2440587.5 + 0.5);
+        var l = jd - 1948440 + 10632; var n = Math.floor((l - 1) / 10631);
+        l = l - 10631 * n + 354;
+        var j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+        l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+        var m = Math.floor((24 * l) / 709); var day = l - Math.floor((709 * m) / 24); var year = 30 * n + j - 30;
+        var base = new Date(Date.UTC(2025, 0, 1)); var cur = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        var diffDays = Math.round((cur.getTime() - base.getTime()) / 86400000);
+        return { text: day + ' ' + (HIJRI_MONTHS[m - 1] || '') + ' ' + year + ' H', pasaran: PASARAN[((diffDays % 5) + 5 + 3) % 5] };
+      }
+
+      async function sbAuth(path, body) {
+        var res = await fetch(SUPABASE_URL + '/auth/v1/' + path, {
+          method: 'POST',
+          headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + (sessionToken || SUPABASE_KEY), 'Content-Type': 'application/json' },
+          body: body ? JSON.stringify(body) : undefined
+        });
+        var txt = await res.text();
+        var data = txt ? JSON.parse(txt) : {};
+        if (!res.ok) throw new Error(data.msg || data.error_description || data.message || ('Gagal (HTTP ' + res.status + ')'));
+        return data;
+      }
+
+      async function sbRest(path, options) {
+        var opt = options || {};
+        var headers = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + sessionToken, 'Accept': 'application/json' };
+        if (opt.body !== undefined) headers['Content-Type'] = 'application/json';
+        if (opt.prefer) headers['Prefer'] = opt.prefer;
+        var res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+          method: opt.method || 'GET', headers: headers,
+          body: opt.body !== undefined ? JSON.stringify(opt.body) : undefined
+        });
+        var txt = await res.text();
+        if (!res.ok) throw new Error('Akses ditolak / HTTP ' + res.status + ': pastikan enable_auth_rls.sql terbaru sudah dijalankan di Supabase.');
+        return txt ? JSON.parse(txt) : null;
+      }
+
+      function buildNav() {
+        var items = [];
+        if (isAdmin()) {
+          items = [
+            ['home', 'Ringkas', '&#9635;'],
+            ['ustadz', 'Ustadz', '&#9812;'],
+            ['santri', 'Santri', '&#9776;'],
+            ['nilai', 'Nilai/SPP', '&#9998;'],
+            ['islami', 'Islami', '&#9790;']
+          ];
+        } else if (isUstadz()) {
+          items = [
+            ['home', 'Ringkas', '&#9635;'],
+            ['absen', 'Absen', '&#9673;'],
+            ['santri', 'Binaan', '&#9776;'],
+            ['nilai', 'Hafalan', '&#9998;'],
+            ['islami', 'Islami', '&#9790;']
+          ];
+        } else {
+          items = [
+            ['home', 'Beranda', '&#9635;'],
+            ['absen', 'Absen', '&#9673;'],
+            ['nilai', 'Nilai/SPP', '&#9733;'],
+            ['islami', 'Islami', '&#9790;']
+          ];
+        }
+        el('bottomNav').innerHTML = items.map(function (it, idx) {
+          return '<button type="button" class="' + (idx === 0 ? 'active' : '') + '" data-tab="' + it[0] + '"><span class="ico">' + it[2] + '</span>' + it[1] + '</button>';
+        }).join('');
+        el('bottomNav').querySelectorAll('button').forEach(function (btn) {
+          btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+        });
+      }
+
+      function switchTab(t) {
+        if (t === 'ustadz' && !isAdmin()) return;
+        if (t === 'santri' && !isStaff()) return;
+        el('bottomNav').querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-tab') === t); });
+        ['home', 'absen', 'ustadz', 'santri', 'nilai', 'islami'].forEach(function (id) {
+          var node = el('tab-' + id);
+          if (node) node.classList.toggle('hidden', id !== t);
+        });
+      }
+
+      async function loadAllData() {
+        el('globalMsg').classList.add('hidden');
+        try {
+          // Baca peran asli user dari public.app_users (dijaga RLS database!)
+          var profRows = await sbRest('app_users?select=*&auth_uid=eq.' + encodeURIComponent(currentUser.id));
+          myProfile = (Array.isArray(profRows) && profRows[0]) ? profRows[0] : { role: 'santri', name: (currentUser.user_metadata && currentUser.user_metadata.name) || currentUser.email, auth_uid: currentUser.id };
+
+          var reqs = [
+            sbRest('santri?select=*&order=nis.asc'),
+            sbRest('attendance?select=*&order=date.desc,time.desc&limit=60'),
+            sbRest('grades?select=*&order=updated_at.desc&limit=60'),
+            sbRest('finance?select=*&order=month.desc&limit=60')
+          ];
+          if (isAdmin()) reqs.push(sbRest('app_users?select=id,role,username,name,title,santri_id,auth_uid&order=created_at.asc'));
+          var results = await Promise.all(reqs);
+          state.santri = Array.isArray(results[0]) ? results[0] : [];
+          state.attendance = Array.isArray(results[1]) ? results[1] : [];
+          state.grades = Array.isArray(results[2]) ? results[2] : [];
+          state.finance = Array.isArray(results[3]) ? results[3] : [];
+          state.users = (isAdmin() && Array.isArray(results[4])) ? results[4] : [];
+          buildNav();
+          renderAll();
+          switchTab('home');
+        } catch (err) {
+          showMsg('globalMsg', err.message || 'Gagal memuat data dari Supabase.', true);
+          buildNav();
+          renderAll();
+        }
+      }
+
+      function hafSummaryText(s) {
+        var parts = [(s.hafalan_juz || 0) + ' Juz'];
+        if (s.hafalan_surat) parts.push(s.hafalan_surat);
+        if (s.hafalan_ayat) parts.push('Ayat ' + s.hafalan_ayat);
+        if (s.hafalan_halaman) parts.push('Hal. ' + s.hafalan_halaman);
+        return parts.join(' · ');
+      }
+
+      function renderHome() {
+        var hi = getHijriInfo(state.hijriOffset);
+        var td = todayStr();
+        var uName = (myProfile && myProfile.name) || currentUser.email || 'Pengguna';
+        var hadir = state.attendance.filter(function (a) { return a.date === td && (a.status === 'Hadir' || a.status === 'Terlambat'); }).length;
+        var sppLunas = state.finance.filter(function (f) { return f.status === 'Lunas'; }).length;
+
+        if (isAdmin()) {
+          var ustCount = state.users.filter(function (u) { return u.role === 'ustadz'; }).length;
+          var unassigned = state.santri.filter(function (s) { return !s.owner_auth_uid; }).length;
+          el('tab-home').innerHTML =
+            '<div class="card" style="background:var(--grad);color:#fff;border:none;">' +
+              '<span class="badge-role">ADMIN INDUK · KONTROL PENUH</span>' +
+              '<h2 style="font-size:19px;margin:6px 0 2px;color:#fff;">Assalamu\'alaikum, ' + esc(uName) + '</h2>' +
+              '<div style="font-size:12px;color:#A7F3D0;">' + esc(hi.text) + ' · ' + esc(hi.pasaran) + '</div>' +
+            '</div>' +
+            '<div class="kpis">' +
+              '<div class="kpi"><div class="l">Total Santri</div><div class="v">' + state.santri.length + '</div><div class="muted">' + unassigned + ' belum ada pengampu</div></div>' +
+              '<div class="kpi b"><div class="l">Total Ustadz</div><div class="v">' + ustCount + '</div><div class="muted">' + state.users.length + ' total akun</div></div>' +
+              '<div class="kpi"><div class="l">Hadir Hari Ini</div><div class="v">' + hadir + '</div></div>' +
+              '<div class="kpi a"><div class="l">SPP Lunas</div><div class="v">' + sppLunas + '</div></div>' +
+            '</div>' +
+            '<div class="card"><h2>Daftar Santri &amp; Cetak PDF</h2>' +
+              (state.santri.map(function (s) {
+                return '<div class="list-item"><div class="row"><div><strong>' + esc(s.name) + '</strong><div class="muted">' + esc(s.kelas) + ' · ' + esc(hafSummaryText(s)) + '</div><div class="muted">Pengampu: ' + esc(s.ustadz_name || 'Belum ditugaskan') + '</div></div><button type="button" class="btn btn-sm btn-pdf" data-pdf-snt="' + esc(s.id) + '">PDF</button></div></div>';
+              }).join('') || '<p class="muted">Belum ada data santri.</p>') +
+            '</div>';
+        } else if (isUstadz()) {
+          el('tab-home').innerHTML =
+            '<div class="card" style="background:var(--grad-ust);color:#fff;border:none;">' +
+              '<span class="badge-role" style="background:#CFFAFE;color:#155E75;">USTADZ PEMBINA</span>' +
+              '<h2 style="font-size:19px;margin:6px 0 2px;color:#fff;">Assalamu\'alaikum, ' + esc(uName) + '</h2>' +
+              '<div style="font-size:12px;color:#A5F3FC;">Hanya menampilkan santri yang Anda ampu (' + state.santri.length + ' santri)</div>' +
+            '</div>' +
+            '<div class="kpis">' +
+              '<div class="kpi b"><div class="l">Santri Binaan Saya</div><div class="v">' + state.santri.length + '</div></div>' +
+              '<div class="kpi"><div class="l">Hadir Hari Ini</div><div class="v">' + hadir + '</div></div>' +
+              '<div class="kpi a"><div class="l">Penilaian Hafalan</div><div class="v">' + state.grades.length + '</div></div>' +
+              '<div class="kpi"><div class="l">SPP Lunas</div><div class="v">' + sppLunas + '</div></div>' +
+            '</div>' +
+            '<div class="card"><h2>Santri Binaan Saya &amp; Cetak PDF</h2>' +
+              (state.santri.map(function (s) {
+                return '<div class="list-item"><div class="row"><div><strong>' + esc(s.name) + '</strong><div class="muted">NIS ' + esc(s.nis) + ' · ' + esc(s.kelas) + '</div><div class="muted" style="color:var(--em);">' + esc(hafSummaryText(s)) + '</div></div><button type="button" class="btn btn-sm btn-pdf" data-pdf-snt="' + esc(s.id) + '">Cetak PDF</button></div></div>';
+              }).join('') || '<p class="muted">Belum ada santri binaan. Tambahkan lewat menu <strong>Binaan</strong> atau minta Admin Induk menugaskan santri.</p>') +
+            '</div>';
+        } else {
+          var me = state.santri[0];
+          el('tab-home').innerHTML =
+            '<div class="card" style="background:var(--grad);color:#fff;border:none;">' +
+              '<span class="badge-role" style="background:#D1FAE5;color:#065F46;">PORTAL SANTRI · HANYA BACA &amp; ABSEN</span>' +
+              '<h2 style="font-size:19px;margin:6px 0 2px;color:#fff;">Assalamu\'alaikum, ' + esc((me && me.name) || uName) + '</h2>' +
+              '<div style="font-size:12px;color:#A7F3D0;">' + (me ? 'NIS ' + esc(me.nis) + ' · ' + esc(me.kelas) + ' · ' + esc(me.kamar) : 'Akun belum terhubung ke data induk santri (hubungi Admin Induk).') + '</div>' +
+            '</div>' +
+            (me ? '<div class="haf-box"><div style="font-size:12px;font-weight:800;color:var(--em-deep);">Capaian Akhir Hafalan Al-Quran Saya</div>' +
+              '<div class="haf-grid">' +
+                '<div class="haf-cell"><div class="l">Juz</div><div class="v">' + esc(me.hafalan_juz || 0) + ' Juz</div></div>' +
+                '<div class="haf-cell"><div class="l">Halaman</div><div class="v">' + esc(me.hafalan_halaman || 0) + '</div></div>' +
+                '<div class="haf-cell"><div class="l">Surat Terakhir</div><div class="v">' + esc(me.hafalan_surat || '-') + '</div></div>' +
+                '<div class="haf-cell"><div class="l">Ayat</div><div class="v">' + esc(me.hafalan_ayat || '-') + '</div></div>' +
+              '</div></div>' : '') +
+            '<div class="kpis">' +
+              '<div class="kpi"><div class="l">Absen Hari Ini</div><div class="v" style="font-size:17px;">' + (hadir > 0 ? 'Sudah Hadir' : 'Belum Absen') + '</div></div>' +
+              '<div class="kpi a"><div class="l">Status SPP</div><div class="v" style="font-size:17px;">' + esc((state.finance[0] && state.finance[0].status) || '-') + '</div></div>' +
+            '</div>' +
+            '<div class="card"><p class="muted">Sebagai santri, Anda hanya dapat melihat progres pribadi dan mengirim <strong>Absen Selfie</strong> melalui tab <strong>Absen</strong>. Anda tidak memiliki akses mengubah atau menghapus data.</p></div>';
+        }
+      }
+
+      function renderAll() {
+        var hi = getHijriInfo(state.hijriOffset);
+        var roleLabel = isAdmin() ? 'Admin Induk (Akses Penuh)' : isUstadz() ? 'Ustadz Pembina (Santri Binaan)' : 'Santri / Wali (Hanya Lihat & Absen)';
+        el('topUser').textContent = (myProfile && myProfile.name) || currentUser.email || 'SIM Santri';
+        el('topRole').textContent = roleLabel;
+        el('topbar').classList.toggle('ust', isUstadz());
+
+        // Strict UI gating by role (didukung RLS PostgreSQL!)
+        el('nilaiFormCard').classList.toggle('hidden', !isStaff());
+        el('sppFormCard').classList.toggle('hidden', !isStaff());
+        el('snOwnerWrap').classList.toggle('hidden', !isAdmin());
+        el('abSantriWrap').classList.toggle('hidden', !isStaff());
+        el('sntFormTitle').textContent = isAdmin() ? 'Tambah / Edit Santri (Admin Induk)' : 'Tambah / Edit Santri Binaan Saya';
+        el('sntListTitle').textContent = isAdmin() ? 'Seluruh Data Santri (' + state.santri.length + ')' : 'Santri Binaan Saya (' + state.santri.length + ')';
+
+        renderHome();
+
+        var optHtml = state.santri.map(function (s) {
+          return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' (' + esc(s.kelas) + ')</option>';
+        }).join('') || '<option value="">-- Belum ada data santri --</option>';
+        el('abSantri').innerHTML = optHtml;
+        el('nlSantri').innerHTML = optHtml;
+        el('spSantri').innerHTML = optHtml;
+        el('snKelas').innerHTML = KELAS_LIST.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('');
+        el('spMonth').value = el('spMonth').value || monthStr();
+
+        if (isAdmin()) {
+          var ustUsers = state.users.filter(function (u) { return u.role === 'ustadz'; });
+          el('snOwner').innerHTML = '<option value="">-- Belum ditugaskan --</option>' + ustUsers.map(function (u) {
+            return '<option value="' + esc(u.auth_uid || '') + '" data-name="' + esc(u.name) + '">' + esc(u.name) + ' (' + esc(u.username) + ')</option>';
+          }).join('');
+
+          el('ustadzUserList').innerHTML = state.users.map(function (u) {
+            return '<div class="list-item"><div class="row"><div><strong>' + esc(u.name) + '</strong> <span class="badge">' + esc(u.role.toUpperCase()) + '</span><div class="muted">' + esc(u.username) + '</div></div></div>' +
+              '<div class="grid2" style="margin-top:8px;">' +
+                '<select data-role-user="' + esc(u.id) + '">' +
+                  '<option value="admin"' + (u.role === 'admin' ? ' selected' : '') + '>Admin Induk</option>' +
+                  '<option value="ustadz"' + (u.role === 'ustadz' ? ' selected' : '') + '>Ustadz</option>' +
+                  '<option value="santri"' + (u.role === 'santri' ? ' selected' : '') + '>Santri</option>' +
+                '</select>' +
+                '<select data-link-snt="' + esc(u.id) + '">' +
+                  '<option value="">-- Hubungkan NIS (bila santri) --</option>' +
+                  state.santri.map(function (s) {
+                    return '<option value="' + esc(s.id) + '"' + (u.santri_id === s.id ? ' selected' : '') + '>' + esc(s.nis + ' ' + s.name) + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</div></div>';
+          }).join('') || '<p class="muted">Belum ada akun terdaftar.</p>';
+        }
+
+        if (isStaff()) {
+          el('santriList').innerHTML = state.santri.map(function (s) {
+            return '<div class="list-item"><div class="row"><div><strong>' + esc(s.name) + '</strong><div class="muted">NIS ' + esc(s.nis) + ' · ' + esc(s.kelas) + '</div><div class="muted" style="color:var(--em);">' + esc(hafSummaryText(s)) + '</div>' +
+              (isAdmin() ? '<div class="muted">Pembina: ' + esc(s.ustadz_name || 'Belum ditugaskan') + '</div>' : '') +
+              '</div>' +
+              '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn btn-sm btn-pdf" data-pdf-snt="' + esc(s.id) + '">PDF</button>' +
+                '<button type="button" class="btn btn-sm" data-edit-snt="' + esc(s.id) + '">Edit</button>' +
+                '<button type="button" class="btn btn-sm btn-danger" data-del-snt="' + esc(s.id) + '">Hapus</button>' +
+              '</div></div></div>';
+          }).join('') || '<p class="muted">Belum ada data santri.</p>';
+        }
+
+        el('absenList').innerHTML = state.attendance.map(function (a) {
+          var img = safeImg(a.selfie_data_url);
+          return '<div class="list-item"><div class="row"><div><strong>' + esc(a.santri_name) + '</strong><div class="muted">' + esc(a.date) + ' ' + esc(a.time) + ' · ' + esc(a.session) + '</div></div><span class="badge">' + esc(a.status) + '</span></div>' +
+            (a.note ? '<div class="muted" style="margin-top:4px;">' + esc(a.note) + '</div>' : '') +
+            (img ? '<img src="' + esc(img) + '" class="preview-img" alt="Selfie" />' : '') + '</div>';
+        }).join('') || '<p class="muted">Belum ada absensi tercatat.</p>';
+
+        el('nilaiList').innerHTML = state.grades.map(function (g) {
+          var haf = (g.category === 'Tahfidz' || g.hafalan_surat || g.hafalan_ayat || g.hafalan_halaman)
+            ? '<div class="muted" style="color:var(--em);font-weight:600;">Juz ' + esc(g.hafalan_juz == null ? '-' : g.hafalan_juz) + ' · ' + esc(g.hafalan_surat || '-') + ' Ayat ' + esc(g.hafalan_ayat || '-') + ' · Hal. ' + esc(g.hafalan_halaman == null ? '-' : g.hafalan_halaman) + '</div>'
+            : '';
+          return '<div class="list-item"><div class="row"><div><strong>' + esc(g.santri_name) + ' — ' + esc(g.subject) + '</strong><div class="muted">' + esc(g.category) + ' · Tugas ' + esc(g.nilai_tugas) + ' · UTS ' + esc(g.nilai_uts) + ' · UAS ' + esc(g.nilai_uas) + '</div>' + haf + '</div>' +
+            '<div style="display:flex;align-items:center;gap:5px;"><span class="badge">' + esc(g.nilai_akhir) + ' (' + esc(g.predikat) + ')</span>' +
+            (isStaff() ? '<button type="button" class="btn btn-sm btn-danger" data-del-grd="' + esc(g.id) + '">×</button>' : '') + '</div></div></div>';
+        }).join('') || '<p class="muted">Belum ada nilai / hafalan tercatat.</p>';
+
+        el('sppList').innerHTML = state.finance.map(function (f) {
+          return '<div class="list-item"><div class="row"><div><strong>' + esc(f.santri_name) + ' (' + esc(f.month) + ')</strong><div class="muted">' + rp(f.total_bayar) + ' / ' + rp(f.total_tagihan) + ' · ' + esc(f.payment_method) + '</div></div><span class="badge">' + esc(f.status) + '</span></div></div>';
+        }).join('') || '<p class="muted">Belum ada catatan SPP.</p>';
+
+        el('calInfo').innerHTML = '<div style="font-size:18px;font-weight:800;color:var(--em-deep);">' + esc(hi.text) + '</div><div class="muted">Pasaran Jawa: <strong>' + esc(hi.pasaran) + '</strong></div>';
+        el('doaList').innerHTML = DOA_LIST.map(function (d) {
+          return '<div class="list-item"><strong>' + esc(d.title) + '</strong><div class="arabic" style="margin:6px 0;">' + esc(d.a) + '</div><div class="muted">' + esc(d.l) + '</div></div>';
+        }).join('');
+      }
+
+      function openPdfReport(santriId) {
+        var s = state.santri.find(function (x) { return x.id === santriId; });
+        if (!s) return;
+        var sAtt = state.attendance.filter(function (a) { return a.santri_id === s.id; });
+        var sGrd = state.grades.filter(function (g) { return g.santri_id === s.id; });
+        var sFin = state.finance.filter(function (f) { return f.santri_id === s.id; });
+        var hadir = sAtt.filter(function (a) { return a.status === 'Hadir' || a.status === 'Terlambat'; }).length;
+        var izin = sAtt.filter(function (a) { return a.status === 'Izin' || a.status === 'Sakit'; }).length;
+        var avg = sGrd.length ? Math.round((sGrd.reduce(function (acc, g) { return acc + (Number(g.nilai_akhir) || 0); }, 0) / sGrd.length) * 10) / 10 : 0;
+
+        el('reportContent').innerHTML =
+          '<div class="rpt-head">' +
+            '<img src="' + LOGO_DATA_URL + '" alt="Logo SIM Santri" />' +
+            '<div><div style="font-size:11px;font-weight:700;color:#047857;">LAPORAN PERKEMBANGAN SANTRI</div>' +
+            '<div style="font-size:17px;font-weight:800;">' + esc(PONDOK_NAME) + '</div>' +
+            '<div style="font-size:11px;color:#526B62;">Tersobo, Prembun, Kebumen · Dicetak ' + esc(todayStr()) + '</div></div>' +
+          '</div>' +
+          '<div class="grid2" style="font-size:12px;margin-bottom:12px;">' +
+            '<div><div>Nama: <strong>' + esc(s.name) + '</strong></div><div>NIS: ' + esc(s.nis) + '</div><div>Kelas / Kamar: ' + esc(s.kelas) + ' · ' + esc(s.kamar || '-') + '</div></div>' +
+            '<div><div>Wali: ' + esc(s.parent_name || '-') + '</div><div>WA Wali: ' + esc(s.parent_phone || '-') + '</div><div>Pembina: <strong>' + esc(s.ustadz_name || '-') + '</strong></div></div>' +
+          '</div>' +
+          '<div class="haf-box"><div style="font-size:11px;font-weight:800;color:#065F46;">HASIL AKHIR HAFALAN AL-QURAN</div>' +
+            '<div class="haf-grid">' +
+              '<div class="haf-cell"><div class="l">Total Juz</div><div class="v">' + esc(s.hafalan_juz || 0) + ' Juz</div></div>' +
+              '<div class="haf-cell"><div class="l">Surat Terakhir</div><div class="v">' + esc(s.hafalan_surat || '-') + '</div></div>' +
+              '<div class="haf-cell"><div class="l">Ayat</div><div class="v">' + esc(s.hafalan_ayat || '-') + '</div></div>' +
+              '<div class="haf-cell"><div class="l">Halaman</div><div class="v">' + esc(s.hafalan_halaman || 0) + '</div></div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="font-size:12px;margin-bottom:8px;">Kehadiran: <strong>' + hadir + ' Hadir</strong>, ' + izin + ' Izin/Sakit · Rata-rata Nilai: <strong>' + avg + '</strong> · Status SPP Terakhir: <strong>' + esc((sFin[0] && sFin[0].status) || '-') + '</strong></div>' +
+          '<table class="rpt-table"><thead><tr><th>Mapel / Materi</th><th>Detail Hafalan</th><th>Tugas</th><th>UTS</th><th>UAS</th><th>Akhir</th></tr></thead><tbody>' +
+            (sGrd.map(function (g) {
+              var hf = (g.hafalan_surat || g.hafalan_ayat || g.hafalan_halaman) ? 'Juz ' + esc(g.hafalan_juz || '-') + ', ' + esc(g.hafalan_surat || '-') + ' Ayat ' + esc(g.hafalan_ayat || '-') + ' Hal.' + esc(g.hafalan_halaman || '-') : '-';
+              return '<tr><td>' + esc(g.subject) + '</td><td>' + hf + '</td><td>' + esc(g.nilai_tugas) + '</td><td>' + esc(g.nilai_uts) + '</td><td>' + esc(g.nilai_uas) + '</td><td><strong>' + esc(g.nilai_akhir) + ' (' + esc(g.predikat) + ')</strong></td></tr>';
+            }).join('') || '<tr><td colspan="6" style="text-align:center;">Belum ada nilai tercatat.</td></tr>') +
+          '</tbody></table>' +
+          '<div class="rpt-sign"><div>Ustadz Pembina,<div style="margin-top:42px;font-weight:700;">' + esc(s.ustadz_name || '___________________') + '</div></div>' +
+          '<div style="text-align:right;">Mengetahui, Pimpinan Pondok<div style="margin-top:42px;font-weight:700;">Pengasuh / Admin Induk</div></div></div>';
+        el('printOverlay').classList.remove('hidden');
+      }
+
+      function compressImage(file, cb) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var maxW = 480; var scale = img.width > maxW ? maxW / img.width : 1;
+            var canvas = document.createElement('canvas'); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            cb(canvas.toDataURL('image/jpeg', 0.68));
+          };
+          img.onerror = function () { cb(''); };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Ticker & init
+      var tItems = [['c1', "Assalamu'alaikum · " + PONDOK_NAME], ['c2', 'SIM Santri Supabase · 3 Peran Terpisah'], ['c3', 'Admin Induk, Ustadz Pembina &amp; Santri'], ['c4', 'Hafalan Juz · Surat · Ayat · Halaman &amp; Cetak PDF']];
+      var tHtml = tItems.map(function (i) { return '<span class="' + i[0] + '">' + i[1] + '</span>'; }).join('');
+      el('tickerTrack').innerHTML = tHtml + tHtml;
+      var initHi = getHijriInfo(0);
+      el('authHijri').textContent = initHi.text;
+      el('authPasaran').textContent = 'Pasaran ' + initHi.pasaran;
+
+      el('tasbihSelect').innerHTML = TASBIH.map(function (t, i) { return '<option value="' + i + '">' + esc(t.label) + '</option>'; }).join('');
+      el('tasbihArab').textContent = TASBIH[0].a;
+      el('tasbihSelect').addEventListener('change', function () { tasbihVal = 0; el('tasbihCount').textContent = '0'; el('tasbihArab').textContent = TASBIH[Number(this.value) || 0].a; });
+      el('tasbihBtn').addEventListener('click', function () { tasbihVal += 1; el('tasbihCount').textContent = String(tasbihVal); if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {} });
+      el('tasbihReset').addEventListener('click', function () { tasbihVal = 0; el('tasbihCount').textContent = '0'; });
+
+      el('modeLoginBtn').addEventListener('click', function () {
+        el('modeLoginBtn').classList.add('active'); el('modeSignupBtn').classList.remove('active');
+        el('loginForm').classList.remove('hidden'); el('signupForm').classList.add('hidden'); el('authMsg').classList.add('hidden');
+      });
+      el('modeSignupBtn').addEventListener('click', function () {
+        el('modeSignupBtn').classList.add('active'); el('modeLoginBtn').classList.remove('active');
+        el('signupForm').classList.remove('hidden'); el('loginForm').classList.add('hidden'); el('authMsg').classList.add('hidden');
+      });
+
+      el('loginForm').addEventListener('submit', async function (e) {
+        e.preventDefault(); el('liSubmit').disabled = true; el('authMsg').classList.add('hidden');
+        try {
+          var data = await sbAuth('token?grant_type=password', { email: el('liEmail').value.trim(), password: el('liPass').value });
+          sessionToken = data.access_token; currentUser = data.user; el('liPass').value = '';
+          el('authScreen').classList.add('hidden'); el('appScreen').classList.remove('hidden');
+          await loadAllData();
+        } catch (err) { showMsg('authMsg', err.message || 'Gagal masuk.', true); }
+        finally { el('liSubmit').disabled = false; }
+      });
+
+      el('signupForm').addEventListener('submit', async function (e) {
+        e.preventDefault(); el('suSubmit').disabled = true; el('authMsg').classList.add('hidden');
+        try {
+          var data = await sbAuth('signup', { email: el('suEmail').value.trim(), password: el('suPass').value, data: { name: el('suName').value.trim() } });
+          if (data.access_token) {
+            sessionToken = data.access_token; currentUser = data.user; el('suPass').value = '';
+            el('authScreen').classList.add('hidden'); el('appScreen').classList.remove('hidden');
+            await loadAllData();
+          } else {
+            showMsg('authMsg', 'Akun terdaftar! Cek email untuk konfirmasi, atau matikan "Confirm email" di Supabase Dashboard.', false);
+          }
+        } catch (err) { showMsg('authMsg', err.message || 'Pendaftaran gagal.', true); }
+        finally { el('suSubmit').disabled = false; }
+      });
+
+      el('refreshBtn').addEventListener('click', loadAllData);
+      el('logoutBtn').addEventListener('click', async function () {
+        try { if (sessionToken) await sbAuth('logout'); } catch (e) {}
+        sessionToken = null; currentUser = null; myProfile = null;
+        el('appScreen').classList.add('hidden'); el('authScreen').classList.remove('hidden');
+      });
+
+      document.querySelectorAll('#nilaiSubTabs .chip').forEach(function (ch) {
+        ch.addEventListener('click', function () {
+          var sub = ch.getAttribute('data-sub');
+          document.querySelectorAll('#nilaiSubTabs .chip').forEach(function (b) { b.classList.remove('active'); });
+          ch.classList.add('active');
+          ['nilai', 'spp'].forEach(function (id) { el('sub-' + id).classList.toggle('hidden', id !== sub); });
+        });
+      });
+
+      el('nlCat').addEventListener('change', function () { el('nlHafBox').classList.toggle('hidden', this.value !== 'Tahfidz'); });
+      el('abPhoto').addEventListener('change', function () {
+        var f = this.files && this.files[0];
+        if (!f) { selfieData = ''; el('abPreview').classList.add('hidden'); return; }
+        compressImage(f, function (url) { selfieData = url; if (url) { el('abPreview').src = url; el('abPreview').classList.remove('hidden'); } });
+      });
+
+      el('snCancelEdit').addEventListener('click', function () { el('santriForm').reset(); el('snEditId').value = ''; el('snCancelEdit').classList.add('hidden'); el('snSubmit').textContent = 'Simpan Santri'; });
+
+      el('santriForm').addEventListener('submit', async function (e) {
+        e.preventDefault(); if (!isStaff()) return;
+        el('snSubmit').disabled = true;
+        try {
+          var editId = el('snEditId').value;
+          var ownerUid = isAdmin() ? (el('snOwner').value || null) : currentUser.id;
+          var ownerOpt = isAdmin() ? el('snOwner').options[el('snOwner').selectedIndex] : null;
+          var ownerName = isAdmin() ? ((ownerOpt && ownerOpt.getAttribute('data-name')) || '') : ((myProfile && myProfile.name) || '');
+          var row = {
+            nis: el('snNis').value.trim(), name: el('snName').value.trim(), gender: el('snGender').value,
+            kelas: el('snKelas').value, kamar: el('snKamar').value.trim() || '-',
+            parent_name: el('snWali').value.trim() || '-', parent_phone: normPhone(el('snPhone').value.trim()),
+            hafalan_juz: Number(el('snJuz').value) || 0, hafalan_surat: el('snSurat').value.trim(),
+            hafalan_ayat: el('snAyat').value.trim(), hafalan_halaman: Number(el('snHalaman').value) || 0,
+            status: 'Aktif', owner_auth_uid: ownerUid, ustadz_name: ownerName
+          };
+          if (editId) {
+            await sbRest('santri?id=eq.' + encodeURIComponent(editId), { method: 'PATCH', prefer: 'return=minimal', body: row });
+          } else {
+            row.id = 'snt-' + Date.now();
+            await sbRest('santri', { method: 'POST', prefer: 'return=minimal', body: row });
+          }
+          el('santriForm').reset(); el('snEditId').value = ''; el('snCancelEdit').classList.add('hidden'); el('snSubmit').textContent = 'Simpan Santri';
+          showMsg('sntMsg', editId ? 'Data santri diperbarui.' : 'Santri baru tersimpan.', false);
+          await loadAllData();
+        } catch (err) { showMsg('sntMsg', err.message, true); }
+        finally { el('snSubmit').disabled = false; }
+      });
+
+      el('absenForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var s = isStaff() ? state.santri.find(function (x) { return x.id === el('abSantri').value; }) : state.santri[0];
+        if (!s) { showMsg('absenMsg', 'Data santri belum tersedia atau akun Anda belum dihubungkan ke NIS.', true); return; }
+        el('abSubmit').disabled = true;
+        try {
+          await sbRest('attendance', { method: 'POST', prefer: 'return=minimal', body: {
+            id: 'abs-' + Date.now(), santri_id: s.id, santri_name: s.name, nis: s.nis, kelas: s.kelas,
+            date: todayStr(), time: timeStr(), session: el('abSesi').value, status: el('abStatus').value,
+            location_note: 'Area Pondok', selfie_data_url: selfieData, wa_status: 'Link Manual', note: el('abNote').value.trim()
+          }});
+          selfieData = ''; el('abPhoto').value = ''; el('abPreview').classList.add('hidden'); el('abNote').value = '';
+          showMsg('absenMsg', 'Absensi selfie berhasil disimpan.', false);
+          await loadAllData();
+        } catch (err) { showMsg('absenMsg', err.message, true); }
+        finally { el('abSubmit').disabled = false; }
+      });
+
+      el('nilaiForm').addEventListener('submit', async function (e) {
+        e.preventDefault(); if (!isStaff()) return;
+        var s = state.santri.find(function (x) { return x.id === el('nlSantri').value; });
+        if (!s) { showMsg('nlMsg', 'Pilih santri dahulu.', true); return; }
+        el('nlSubmit').disabled = true;
+        try {
+          var cat = el('nlCat').value;
+          var t = Number(el('nlTugas').value) || 0; var u1 = Number(el('nlUts').value) || 0; var u2 = Number(el('nlUas').value) || 0;
+          var akhir = Math.round((t * 0.3 + u1 * 0.3 + u2 * 0.4) * 10) / 10;
+          var juz = el('nlJuz').value !== '' ? Number(el('nlJuz').value) : null;
+          var hal = el('nlHal').value !== '' ? Number(el('nlHal').value) : null;
+          var srt = el('nlSurat').value.trim(); var ayt = el('nlAyat').value.trim();
+          await sbRest('grades', { method: 'POST', prefer: 'return=minimal', body: {
+            id: 'grd-' + Date.now(), santri_id: s.id, santri_name: s.name, nis: s.nis, kelas: s.kelas,
+            semester: 'Ganjil 2026/2027', subject: el('nlSubj').value.trim(), category: cat,
+            nilai_tugas: t, nilai_uts: u1, nilai_uas: u2, nilai_akhir: akhir, predikat: predikat(akhir),
+            hafalan_juz: juz, hafalan_surat: srt, hafalan_ayat: ayt, hafalan_halaman: hal, catatan_ustadz: el('nlNote').value.trim()
+          }});
+          if (cat === 'Tahfidz' && (juz !== null || srt || ayt || hal !== null)) {
+            var upd = {};
+            if (juz !== null) upd.hafalan_juz = juz;
+            if (srt) upd.hafalan_surat = srt;
+            if (ayt) upd.hafalan_ayat = ayt;
+            if (hal !== null) upd.hafalan_halaman = hal;
+            await sbRest('santri?id=eq.' + encodeURIComponent(s.id), { method: 'PATCH', prefer: 'return=minimal', body: upd });
+          }
+          el('nlNote').value = '';
+          showMsg('nlMsg', 'Penilaian hafalan / nilai berhasil disimpan.', false);
+          await loadAllData();
+        } catch (err) { showMsg('nlMsg', err.message, true); }
+        finally { el('nlSubmit').disabled = false; }
+      });
+
+      el('sppForm').addEventListener('submit', async function (e) {
+        e.preventDefault(); if (!isStaff()) return;
+        var s = state.santri.find(function (x) { return x.id === el('spSantri').value; });
+        if (!s) { showMsg('spMsg', 'Pilih santri dahulu.', true); return; }
+        el('spSubmit').disabled = true;
+        try {
+          var bill = Number(el('spBill').value) || 0; var paid = Number(el('spPaid').value) || 0;
+          await sbRest('finance', { method: 'POST', prefer: 'return=minimal', body: {
+            id: 'fin-' + Date.now(), santri_id: s.id, santri_name: s.name, nis: s.nis, kelas: s.kelas,
+            month: el('spMonth').value, spp_amount: bill, uang_makan_amount: 0, uang_saku_deposit: 0, other_amount: 0,
+            total_tagihan: bill, total_bayar: paid, status: el('spStatus').value, payment_date: todayStr(),
+            payment_method: el('spMethod').value, note: '', wa_notified: false
+          }});
+          showMsg('spMsg', 'Catatan SPP tersimpan.', false);
+          await loadAllData();
+        } catch (err) { showMsg('spMsg', err.message, true); }
+        finally { el('spSubmit').disabled = false; }
+      });
+
+      el('doPrintBtn').addEventListener('click', function () { window.print(); });
+      el('closePrintBtn').addEventListener('click', function () { el('printOverlay').classList.add('hidden'); });
+
+      document.body.addEventListener('click', async function (e) {
+        var pdfId = e.target.getAttribute && e.target.getAttribute('data-pdf-snt');
+        if (pdfId) { openPdfReport(pdfId); return; }
+
+        var editId = e.target.getAttribute && e.target.getAttribute('data-edit-snt');
+        if (editId && isStaff()) {
+          var s = state.santri.find(function (x) { return x.id === editId; });
+          if (s) {
+            el('snEditId').value = s.id; el('snNis').value = s.nis; el('snName').value = s.name;
+            el('snGender').value = s.gender; el('snKelas').value = s.kelas; el('snKamar').value = s.kamar || '';
+            el('snWali').value = s.parent_name || ''; el('snPhone').value = s.parent_phone || '';
+            el('snJuz').value = s.hafalan_juz || 0; el('snSurat').value = s.hafalan_surat || '';
+            el('snAyat').value = s.hafalan_ayat || ''; el('snHalaman').value = s.hafalan_halaman || 0;
+            if (isAdmin()) el('snOwner').value = s.owner_auth_uid || '';
+            el('snSubmit').textContent = 'Simpan Perubahan'; el('snCancelEdit').classList.remove('hidden');
+            window.scrollTo(0, 0);
+          }
+          return;
+        }
+        var delId = e.target.getAttribute && e.target.getAttribute('data-del-snt');
+        if (delId && isStaff()) {
+          try { await sbRest('santri?id=eq.' + encodeURIComponent(delId), { method: 'DELETE' }); await loadAllData(); }
+          catch (err) { showMsg('globalMsg', err.message, true); }
+          return;
+        }
+        var delGrd = e.target.getAttribute && e.target.getAttribute('data-del-grd');
+        if (delGrd && isStaff()) {
+          try { await sbRest('grades?id=eq.' + encodeURIComponent(delGrd), { method: 'DELETE' }); await loadAllData(); }
+          catch (err) { showMsg('globalMsg', err.message, true); }
+          return;
+        }
+        var off = e.target.getAttribute && e.target.getAttribute('data-off');
+        if (off !== null && off !== '') { state.hijriOffset = Number(off) || 0; renderAll(); }
+      });
+
+      document.body.addEventListener('change', async function (e) {
+        if (!isAdmin()) return;
+        var rUid = e.target.getAttribute && e.target.getAttribute('data-role-user');
+        if (rUid) {
+          try {
+            await sbRest('app_users?id=eq.' + encodeURIComponent(rUid), { method: 'PATCH', prefer: 'return=minimal', body: { role: e.target.value } });
+            showMsg('ustMsg', 'Peran pengguna diperbarui.', false);
+            await loadAllData();
+          } catch (err) { showMsg('ustMsg', err.message, true); }
+          return;
+        }
+        var lUid = e.target.getAttribute && e.target.getAttribute('data-link-snt');
+        if (lUid) {
+          var sId = e.target.value || null;
+          var targetUser = state.users.find(function (u) { return u.id === lUid; });
+          try {
+            if (targetUser && targetUser.santri_id && targetUser.santri_id !== sId) {
+              await sbRest('santri?id=eq.' + encodeURIComponent(targetUser.santri_id), { method: 'PATCH', prefer: 'return=minimal', body: { santri_auth_uid: null } });
+            }
+            await sbRest('app_users?id=eq.' + encodeURIComponent(lUid), { method: 'PATCH', prefer: 'return=minimal', body: { santri_id: sId } });
+            if (sId && targetUser && targetUser.auth_uid) {
+              await sbRest('santri?id=eq.' + encodeURIComponent(sId), { method: 'PATCH', prefer: 'return=minimal', body: { santri_auth_uid: targetUser.auth_uid } });
+            }
+            showMsg('ustMsg', sId ? 'Akun santri berhasil dihubungkan.' : 'Tautan akun santri dilepas.', false);
+            await loadAllData();
+          } catch (err) { showMsg('ustMsg', err.message, true); }
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -1,6 +1,12 @@
 {
-  "appName": "Web App",
-  "packageName": "com.example.webapp",
+  "appName": "SIM Santri PPTANYF",
+  "packageName": "com.simsantripptanyf.app",
   "orientation": "auto",
-  "permissions": ["internet", "network_state"]
+  "permissions": [
+    "notification",
+    "camera",
+    "audio",
+    "location",
+    "file_manager"
+  ]
 }
